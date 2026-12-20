@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-capsulate"
+dynamic = ["version"]
+description = "Capsulate sandbox integration for Deep Agents: an agent's shell and files on a real Linux virtual machine."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11,<4.0"
+authors = [{ name = "Capsulate" }]
+keywords = ["langchain", "deepagents", "sandbox", "ai-agents", "virtual-machines", "capsulate"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Typing :: Typed",
+]
+# Deep Agents' sandbox protocol moves between minor releases: one minor at a time, tested before widening.
+dependencies = [
+  "deepagents>=0.7.53,<0.8.0",
+  "capsulate>=0.1.1,<0.2",
+]
+
+[project.optional-dependencies]
+# The unit tests run Deep Agents' own standard sandbox tests against a local stand-in for Capsulate; the provider
+# tests need Deep Agents Code, which runs on Python 3.14 only.
+test = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "langchain-tests>=1.2.0,<1.3",
+  "deepagents-code>=0.2.27,<0.3; python_version >= '3.14'",
+  "mypy>=1.10",
+  "ruff>=0.6",
+]
+
+[project.entry-points."deepagents_code.sandbox_providers"]
+capsulate = "langchain_capsulate.provider:CapsulateProvider"
+
+[project.urls]
+Homepage = "https://capsulate.dev"
+Documentation = "https://capsulate.dev/docs"
+Source = "https://github.com/capsulatedev/langchain-capsulate"
+Issues = "https://github.com/capsulatedev/langchain-capsulate/issues"
+Changelog = "https://github.com/capsulatedev/langchain-capsulate/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "langchain_capsulate/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_capsulate"]
+
+[tool.hatch.build.targets.sdist]
+include = ["langchain_capsulate", "tests", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = ["live: needs CAPSULATE_API_KEY and CAPSULATE_LIVE=1; launches real capsules (costs credits)"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+strict = true
+files = ["langchain_capsulate"]
+
+[[tool.mypy.overrides]]
+module = ["deepagents_code.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# The job script is shell full of braces: %-formatting keeps it readable.
+"langchain_capsulate/_shell.py" = ["UP031"]
