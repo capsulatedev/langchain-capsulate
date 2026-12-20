@@ -34,7 +34,8 @@ def _env(name: str) -> str | None:
     except ImportError:  # pragma: no cover  # older dcode
         value = os.environ.get(f"DEEPAGENTS_CODE_{name}", os.environ.get(name))
         return value or None
-    return resolve_env_var(name)
+    value = resolve_env_var(name)
+    return str(value) if value else None
 
 
 class CapsulateProvider(SandboxProvider):

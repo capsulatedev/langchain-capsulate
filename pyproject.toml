@@ -76,6 +76,11 @@ files = ["langchain_capsulate"]
 module = ["deepagents_code.*"]
 ignore_missing_imports = true
 
+# Deep Agents Code installs only on Python 3.14; below it its SandboxProvider is untyped (Any).
+[[tool.mypy.overrides]]
+module = ["langchain_capsulate.provider"]
+disallow_subclassing_any = false
+
 [tool.ruff]
 line-length = 140
 target-version = "py311"
